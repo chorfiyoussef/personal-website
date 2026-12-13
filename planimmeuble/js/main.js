@@ -73,6 +73,15 @@ const invalidate = () => { dirty = true; sceneDirty = true; };
 const redraw = () => { dirty = true; }; // camera-only change
 controls.addEventListener('change', redraw);
 const walker = new Walker(camera, canvas, stick, redraw);
+// the spot a click on the floor walks to
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.17, 0.23, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false }), // drawn over rugs
+);
+ring.rotation.x = -Math.PI / 2;
+ring.renderOrder = 10;
+ring.visible = false;
+scene.add(ring);
 
 const view = { floor: 'all', mode: 'dollhouse' };
 const built = [];
@@ -212,7 +221,7 @@ function applyView() {
   camera.near = walk ? 0.05 : 0.1;
   camera.fov = walk ? 62 : 50;
   camera.updateProjectionMatrix();
-  if (!walk && document.pointerLockElement) document.exitPointerLock();
+  ring.visible = false;
   document.body.classList.toggle('walk', walk);
   updateLights();
   updateUI();
@@ -356,8 +365,8 @@ function updateLights() {
 const helpText = () => {
   if (view.mode === 'walk') {
     return touch
-      ? 'Joystick à gauche pour marcher, glisser ailleurs pour regarder.'
-      : 'Cliquer pour piloter à la souris. ZQSD, WASD ou flèches pour marcher. Échap pour libérer la souris.';
+      ? 'Toucher le sol pour y aller. Glisser pour regarder, joystick à gauche pour marcher.'
+      : 'Cliquer sur le sol pour y aller. Glisser pour regarder. ZQSD, WASD ou flèches pour marcher.';
   }
   return touch
     ? 'Un doigt pour tourner, deux doigts pour zoomer. Toucher deux fois un sol pour y entrer.'
@@ -421,6 +430,36 @@ function buildUI() {
     const heading = headingOf(camera);
     walkTo(planX(hit.point.x), planY(hit.point.z), heading);
   };
+  // walk mode: the floor point under the pointer, or null when a wall or nothing is in the way
+  const floorPointAt = (e) => {
+    if (view.mode !== 'walk') return null;
+    const b = built[floorIndex()];
+    if (!b) return null;
+    const r = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(b.structure, true)[0];
+    return hit && b.floorMeshes.includes(hit.object) ? hit.point : null;
+  };
+  const showRing = (p) => {
+    ring.visible = !!p;
+    if (p) ring.position.set(p.x, p.y + 0.01, p.z);
+    redraw();
+  };
+  walker.onTap = (e) => {
+    const p = floorPointAt(e);
+    if (!p) return;
+    showRing(p);
+    walker.goTo(planX(p.x), planY(p.z));
+  };
+  let hoverQueued = null;
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || view.mode !== 'walk' || e.buttons) return;
+    if (!hoverQueued) requestAnimationFrame(() => { showRing(floorPointAt(hoverQueued)); hoverQueued = null; });
+    hoverQueued = e;
+  });
+  canvas.addEventListener('pointerleave', () => { if (ring.visible) showRing(null); });
   let lastPointer = 'mouse';
   canvas.addEventListener('dblclick', (e) => {
     if (lastPointer !== 'touch') enterAt(e);

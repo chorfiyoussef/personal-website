@@ -1,11 +1,13 @@
-// First-person walking: pointer lock and keys on desktop, a joystick and drag on touch,
-// and circle-vs-segment collision in plan metres.
+// First-person walking: click or tap the floor to go there, drag to look, keys on desktop,
+// a joystick on touch, and circle-vs-segment collision in plan metres.
 //
 // Heading is in degrees, compass style on the plan: 0 faces +y (into the lot), 90 faces +x.
 import { wx, wz, planX, planY } from './plan.js';
 
 export const EYE = 1.65;
 const SPEED = 1.4;
+const GO_SPEED = 2.2; // m/s when walking to a clicked spot
+const TAP_PX = 6;
 const RADIUS = 0.25;
 const CELL = 1;
 
@@ -78,6 +80,8 @@ export class Walker {
     this.keys = new Set();
     this.joy = { x: 0, y: 0, id: null };
     this.look = { id: null, x: 0, y: 0 };
+    this.goal = null;
+    this.onTap = null;
     this.bind();
   }
 
@@ -88,6 +92,7 @@ export class Walker {
     [this.x, this.y] = this.colliders.resolve(x, y);
     if (heading !== undefined) this.heading = heading;
     this.pitch = 0;
+    this.goal = null;
     this.sync();
   }
 
@@ -96,11 +101,20 @@ export class Walker {
     const h = (this.heading * Math.PI) / 180;
     const fx = Math.sin(h), fy = Math.cos(h);       // forward in plan
     const rx = Math.cos(h), ry = -Math.sin(h);      // right in plan
-    let dx = fx * forward + rx * strafe, dy = fy * forward + ry * strafe;
+    this.step(fx * forward + rx * strafe, fy * forward + ry * strafe);
+  }
+
+  /** Moves by (dx, dy) plan metres in small collision-checked steps. */
+  step(dx, dy) {
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.04));
     dx /= steps; dy /= steps;
     for (let i = 0; i < steps; i++) [this.x, this.y] = this.colliders.resolve(this.x + dx, this.y + dy);
     this.sync();
+  }
+
+  /** Walks to a plan point over the next frames, keeping the view's direction. */
+  goTo(x, y) {
+    this.goal = { x, y, stuck: 0 };
   }
 
   sync() {
@@ -127,9 +141,23 @@ export class Walker {
     if (k.has('KeyA') || k.has('ArrowLeft')) s -= 1;
     f += -this.joy.y; s += this.joy.x;
     const m = Math.hypot(f, s);
-    if (m < 0.05) return false;
-    const scale = (SPEED * Math.min(dt, 0.1)) / Math.max(1, m);
-    this.move(f * scale, s * scale);
+    if (m >= 0.05) {
+      this.goal = null; // keys or the joystick take over from a clicked walk
+      const scale = (SPEED * Math.min(dt, 0.1)) / Math.max(1, m);
+      this.move(f * scale, s * scale);
+      return true;
+    }
+    const g = this.goal;
+    if (!g) return false;
+    const dx = g.x - this.x, dy = g.y - this.y, d = Math.hypot(dx, dy);
+    if (d < 0.03) { this.goal = null; return false; }
+    const want = Math.min(d, Math.min(GO_SPEED, 0.6 + d * 1.5) * Math.min(dt, 0.1));
+    const before = [this.x, this.y];
+    this.step((dx / d) * want, (dy / d) * want);
+    // a wall or a piece of furniture in the way: stop rather than push against it
+    if (Math.hypot(this.x - before[0], this.y - before[1]) < want * 0.3) g.stuck++;
+    else g.stuck = 0;
+    if (g.stuck > 6) this.goal = null;
     return true;
   }
 
@@ -147,23 +175,24 @@ export class Walker {
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
-    cv.addEventListener('click', () => {
-      if (this.active && matchMedia('(pointer: fine)').matches && document.pointerLockElement !== cv) cv.requestPointerLock?.();
-    });
-    document.addEventListener('mousemove', (e) => {
-      if (this.active && document.pointerLockElement === cv) this.turn(e.movementX, e.movementY, 0.12);
-    });
-    // drag to look (touch, and mouse without pointer lock)
+    // drag to look; a press that barely moves is a click on the floor
     cv.addEventListener('pointerdown', (e) => {
-      if (!this.active || document.pointerLockElement === cv || this.look.id !== null) return;
-      this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (!this.active) return;
+      if (this.look.id !== null) { this.look.tap = false; return; } // a second finger: not a tap
+      this.look = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), tap: true };
     });
     cv.addEventListener('pointermove', (e) => {
       if (e.pointerId !== this.look.id) return;
       this.turn(-(e.clientX - this.look.x), -(e.clientY - this.look.y), 0.25);
       this.look.x = e.clientX; this.look.y = e.clientY;
+      if (Math.hypot(e.clientX - this.look.x0, e.clientY - this.look.y0) > TAP_PX) this.look.tap = false;
     });
-    const endLook = (e) => { if (e.pointerId === this.look.id) this.look.id = null; };
+    const endLook = (e) => {
+      if (e.pointerId !== this.look.id) return;
+      const tap = e.type === 'pointerup' && this.look.tap && performance.now() - this.look.t0 < 500;
+      this.look = { id: null, x: 0, y: 0 };
+      if (tap && this.active && this.onTap) this.onTap(e);
+    };
     cv.addEventListener('pointerup', endLook);
     cv.addEventListener('pointercancel', endLook);
     // joystick

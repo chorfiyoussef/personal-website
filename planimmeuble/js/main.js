@@ -421,13 +421,50 @@ function buildUI() {
     const heading = headingOf(camera);
     walkTo(planX(hit.point.x), planY(hit.point.z), heading);
   };
-  canvas.addEventListener('dblclick', enterAt);
-  canvas.addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'touch') return;
-    const now = performance.now();
-    if (now - lastTap < 320) enterAt(e);
-    lastTap = now;
+  let lastPointer = 'mouse';
+  canvas.addEventListener('dblclick', (e) => {
+    if (lastPointer !== 'touch') enterAt(e);
   });
+  // A double-tap is two quick one-finger taps in the same spot. A pinch or a
+  // drag is never a tap, so zooming never enters the walk.
+  const fingers = new Map();
+  let gesture = null;
+  let lastTapAt = { x: 0, y: 0 };
+  canvas.addEventListener('pointerdown', (e) => {
+    lastPointer = e.pointerType;
+    if (e.pointerType !== 'touch') return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 1) gesture = { t: performance.now(), x: e.clientX, y: e.clientY, tap: true };
+    else {
+      if (gesture) gesture.tap = false;
+      lastTap = 0;
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch' || !gesture || !fingers.has(e.pointerId)) return;
+    if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) > 10) gesture.tap = false;
+  });
+  const fingerUp = (e) => {
+    if (e.pointerType !== 'touch' || !fingers.delete(e.pointerId)) return;
+    if (fingers.size > 0 || !gesture) return;
+    const now = performance.now();
+    const tap = e.type === 'pointerup' && gesture.tap && now - gesture.t < 250;
+    gesture = null;
+    if (!tap) {
+      lastTap = 0;
+      return;
+    }
+    const near = Math.hypot(e.clientX - lastTapAt.x, e.clientY - lastTapAt.y) < 40;
+    if (now - lastTap < 350 && near) {
+      lastTap = 0;
+      enterAt(e);
+      return;
+    }
+    lastTap = now;
+    lastTapAt = { x: e.clientX, y: e.clientY };
+  };
+  canvas.addEventListener('pointerup', fingerUp);
+  canvas.addEventListener('pointercancel', fingerUp);
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();

@@ -1,0 +1,361 @@
+{
+  "textures": {
+    "oak_floor": {
+      "name": "Laminate Floor 02",
+      "author": "Dario Barresi, Charlotte Baglioni",
+      "source": "https://polyhaven.com/a/laminate_floor_02",
+      "license": "CC0 1.0",
+      "tile_m": 1.7,
+      "maps": {
+        "map": "tex/oak_floor_map.webp",
+        "normalMap": "tex/oak_floor_normalMap.webp",
+        "roughnessMap": "tex/oak_floor_roughnessMap.webp",
+        "aoMap": "tex/oak_floor_aoMap.webp"
+      }
+    },
+    "walnut": {
+      "name": "Walnut Veneer",
+      "author": "Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "license": "CC0 1.0",
+      "tile_m": 1.8,
+      "maps": {
+        "map": "tex/walnut_map.webp",
+        "normalMap": "tex/walnut_normalMap.webp",
+        "roughnessMap": "tex/walnut_roughnessMap.webp",
+        "aoMap": "tex/walnut_aoMap.webp"
+      }
+    },
+    "marble_white": {
+      "name": "Marble 019",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Marble019",
+      "license": "CC0 1.0",
+      "tile_m": 2.0,
+      "tile_m_estimated": true,
+      "maps": {
+        "map": "tex/marble_white_map.webp",
+        "normalMap": "tex/marble_white_normalMap.webp",
+        "roughnessMap": "tex/marble_white_roughnessMap.webp"
+      }
+    },
+    "travertine": {
+      "name": "Travertine 009",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Travertine009",
+      "license": "CC0 1.0",
+      "tile_m": 1.2,
+      "maps": {
+        "map": "tex/travertine_map.webp",
+        "normalMap": "tex/travertine_normalMap.webp",
+        "roughnessMap": "tex/travertine_roughnessMap.webp",
+        "aoMap": "tex/travertine_aoMap.webp"
+      }
+    },
+    "bath_tile": {
+      "name": "Marble 01",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/marble_01",
+      "license": "CC0 1.0",
+      "tile_m": 1.5,
+      "maps": {
+        "map": "tex/bath_tile_map.webp",
+        "normalMap": "tex/bath_tile_normalMap.webp",
+        "roughnessMap": "tex/bath_tile_roughnessMap.webp",
+        "aoMap": "tex/bath_tile_aoMap.webp"
+      }
+    },
+    "kitchen_floor": {
+      "name": "Tiles 141",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Tiles141",
+      "license": "CC0 1.0",
+      "tile_m": 2.0,
+      "maps": {
+        "map": "tex/kitchen_floor_map.webp",
+        "normalMap": "tex/kitchen_floor_normalMap.webp",
+        "roughnessMap": "tex/kitchen_floor_roughnessMap.webp"
+      }
+    },
+    "concrete_floor": {
+      "name": "Concrete 034",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Concrete034",
+      "license": "CC0 1.0",
+      "tile_m": 1.1,
+      "maps": {
+        "map": "tex/concrete_floor_map.webp",
+        "normalMap": "tex/concrete_floor_normalMap.webp",
+        "roughnessMap": "tex/concrete_floor_roughnessMap.webp"
+      }
+    },
+    "plaster_wall": {
+      "name": "White Stucco",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/white_stucco",
+      "license": "CC0 1.0",
+      "tile_m": 1.998,
+      "maps": {
+        "map": "tex/plaster_wall_map.webp",
+        "normalMap": "tex/plaster_wall_normalMap.webp",
+        "roughnessMap": "tex/plaster_wall_roughnessMap.webp",
+        "aoMap": "tex/plaster_wall_aoMap.webp"
+      }
+    },
+    "exterior_render": {
+      "name": "Plaster 001",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Plaster001",
+      "license": "CC0 1.0",
+      "tile_m": 2.0,
+      "tile_m_estimated": true,
+      "maps": {
+        "map": "tex/exterior_render_map.webp",
+        "normalMap": "tex/exterior_render_normalMap.webp",
+        "roughnessMap": "tex/exterior_render_roughnessMap.webp"
+      }
+    },
+    "wood_cladding": {
+      "name": "Wood Planks",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/wood_planks",
+      "license": "CC0 1.0",
+      "tile_m": 1.5,
+      "maps": {
+        "map": "tex/wood_cladding_map.webp",
+        "normalMap": "tex/wood_cladding_normalMap.webp",
+        "roughnessMap": "tex/wood_cladding_roughnessMap.webp",
+        "aoMap": "tex/wood_cladding_aoMap.webp"
+      }
+    },
+    "fabric": {
+      "name": "Fabric 036",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Fabric036",
+      "license": "CC0 1.0",
+      "tile_m": 0.5,
+      "tile_m_estimated": true,
+      "maps": {
+        "map": "tex/fabric_map.webp",
+        "normalMap": "tex/fabric_normalMap.webp",
+        "roughnessMap": "tex/fabric_roughnessMap.webp",
+        "aoMap": "tex/fabric_aoMap.webp"
+      }
+    },
+    "rug": {
+      "name": "Carpet 014",
+      "author": "ambientCG (Lennart Demes)",
+      "source": "https://ambientcg.com/view?id=Carpet014",
+      "license": "CC0 1.0",
+      "tile_m": 1.0,
+      "tile_m_estimated": true,
+      "maps": {
+        "map": "tex/rug_map.webp",
+        "normalMap": "tex/rug_normalMap.webp",
+        "roughnessMap": "tex/rug_roughnessMap.webp"
+      }
+    }
+  },
+  "hdri": {
+    "file": "hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr",
+    "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+    "author": "Greg Zaal, Jarod Guest",
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "license": "CC0 1.0"
+  },
+  "models": {
+    "sofa": {
+      "file": "models/sofa.glb",
+      "name": "Glam Velvet Sofa (Champagne variant)",
+      "author": "Eric Chadwick, Wayfair LLC",
+      "license": "CC-BY 4.0",
+      "attribution": "Glam Velvet Sofa by Eric Chadwick, (c) Wayfair LLC, CC BY 4.0, via KhronosGroup/glTF-Sample-Assets",
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa",
+      "size_m": [
+        2.188,
+        0.788,
+        1.023
+      ]
+    },
+    "armchair": {
+      "file": "models/armchair.glb",
+      "name": "Modern Arm Chair 01",
+      "author": "Vibrant Nordic",
+      "source": "https://polyhaven.com/a/modern_arm_chair_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.82,
+        1.023,
+        0.987
+      ]
+    },
+    "coffee_table": {
+      "file": "models/coffee_table.glb",
+      "name": "Modern Coffee Table 01",
+      "author": "Amin",
+      "source": "https://polyhaven.com/a/modern_coffee_table_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        1.202,
+        0.39,
+        0.6
+      ]
+    },
+    "tv_unit": {
+      "file": "models/tv_unit.glb",
+      "name": "Modern Wooden Cabinet",
+      "author": "Patrik Pangerl",
+      "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+      "license": "CC0 1.0",
+      "size_m": [
+        2.44,
+        0.68,
+        0.52
+      ]
+    },
+    "plant_floor": {
+      "file": "models/plant_floor.glb",
+      "name": "Potted Plant 01",
+      "author": "Rico Cilliers",
+      "source": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.587,
+        1.336,
+        0.634
+      ]
+    },
+    "plant_small": {
+      "file": "models/plant_small.glb",
+      "name": "Potted Plant 04",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/potted_plant_04",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.168,
+        0.267,
+        0.185
+      ]
+    },
+    "pendant_lamp": {
+      "file": "models/pendant_lamp.glb",
+      "name": "Modern Ceiling Lamp 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.432,
+        0.952,
+        0.432
+      ]
+    },
+    "nightstand": {
+      "file": "models/nightstand.glb",
+      "name": "Side Table 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/side_table_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.55,
+        0.551,
+        0.45
+      ]
+    },
+    "dining_chair": {
+      "file": "models/dining_chair.glb",
+      "name": "Dining Chair 02",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/dining_chair_02",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.434,
+        0.973,
+        0.576
+      ]
+    },
+    "bar_stool": {
+      "file": "models/bar_stool.glb",
+      "name": "Bar Chair Round 01",
+      "author": "Dairon Sanchez",
+      "source": "https://polyhaven.com/a/bar_chair_round_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.483,
+        0.751,
+        0.486
+      ]
+    },
+    "toilet": {
+      "file": "models/toilet.glb",
+      "name": "toilet (Furniture Kit)",
+      "author": "Kenney (kenney.nl)",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.4,
+        0.78,
+        0.68
+      ]
+    },
+    "vanity_sink": {
+      "file": "models/vanity_sink.glb",
+      "name": "bathroomCabinetDrawer (Furniture Kit)",
+      "author": "Kenney (kenney.nl)",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.775,
+        0.85,
+        0.577
+      ]
+    },
+    "outdoor_chair": {
+      "file": "models/outdoor_chair.glb",
+      "name": "Outdoor Table Chair Set 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.421,
+        0.859,
+        0.561
+      ]
+    },
+    "outdoor_table": {
+      "file": "models/outdoor_table.glb",
+      "name": "Outdoor Table Chair Set 01",
+      "author": "James Ray Cock",
+      "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0 1.0",
+      "size_m": [
+        0.692,
+        0.726,
+        0.692
+      ]
+    },
+    "car_a": {
+      "file": "models/car_a.glb",
+      "name": "Car",
+      "author": "Quaternius",
+      "source": "https://poly.pizza/m/Cz6yDaUcM9",
+      "license": "CC0 1.0",
+      "size_m": [
+        1.927,
+        1.254,
+        4.5
+      ]
+    },
+    "car_b": {
+      "file": "models/car_b.glb",
+      "name": "SUV",
+      "author": "Quaternius",
+      "source": "https://poly.pizza/m/xsMtZhBkxL",
+      "license": "CC0 1.0",
+      "size_m": [
+        2.257,
+        1.633,
+        4.5
+      ]
+    }
+  }
+}

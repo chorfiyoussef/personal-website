@@ -8,6 +8,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FLOOR_IDS, loadFloors, loadJSON, wx, wz, planX, planY } from './plan.js';
 import { Materials } from './materials.js';
@@ -18,6 +19,7 @@ import { FLOOR_LABELS, ROOM_KINDS } from './rooms.js';
 
 const DATA = 'data/';
 const ASSETS = 'assets/';
+const FILL = 0.6;                 // indoor bounce-light strength
 const LIGHTS = 8;                 // point lights kept in the scene, moved to the nearest fixtures
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 820;
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -25,13 +27,14 @@ if (touch) document.body.classList.add('touch');
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.info.autoReset = false; // count every pass of a frame, reset before each composer.render
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // the sun is fixed: redraw shadows only when the scene changes
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
@@ -65,14 +68,19 @@ controls.target.set(0, 6, 0);
 
 const stick = document.getElementById('stick');
 let dirty = true;
-const invalidate = () => { dirty = true; };
-controls.addEventListener('change', invalidate);
-const walker = new Walker(camera, canvas, stick, invalidate);
+let sceneDirty = true;          // the scene changed: shadows must be redrawn
+const invalidate = () => { dirty = true; sceneDirty = true; };
+const redraw = () => { dirty = true; }; // camera-only change
+controls.addEventListener('change', redraw);
+const walker = new Walker(camera, canvas, stick, redraw);
 
 const view = { floor: 'all', mode: 'dollhouse' };
 const built = [];
 let furnisher, materials, manifest, floors, sun;
 const pool = [];
+// light bounced off white walls and oak floors, which the renderer does not trace: indoors only
+const fill = new THREE.HemisphereLight(0xfff3e4, 0xd8c3a8, 0);
+scene.add(fill);
 
 // ------------------------------------------------------------------ boot
 
@@ -81,6 +89,10 @@ async function boot() {
   floors = await loadFloors(DATA);
   materials = new Materials(manifest, ASSETS, { lite: phone, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
   materials.onLoad = invalidate;
+  // the mirror reflects a bright neutral room, not the outdoor sky
+  const roomPmrem = new THREE.PMREMGenerator(renderer);
+  materials.get('mirror').envMap = roomPmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  roomPmrem.dispose();
   furnisher = new Furnisher(manifest, ASSETS, materials);
 
   await setupSky();
@@ -328,6 +340,7 @@ function updateLights() {
     outdoor = !r || !!ROOM_KINDS[b.kinds.get(r.id)].outdoor;
   }
   scene.environmentIntensity = outdoor ? 1.0 : 0.55;
+  fill.intensity = outdoor ? 0 : FILL;
   renderer.toneMappingExposure = walk && !outdoor ? 1.15 : 1.0;
   pool.forEach((l, i) => {
     const n = near[i];
@@ -434,13 +447,24 @@ function updateUI() {
 
 let last = performance.now();
 let continuous = false;
+let forceAO = false;
+let movingUntil = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = (now - last) / 1000;
   last = now;
-  if (walker.update(dt)) { updateLights(); dirty = true; }
-  if (view.mode === 'dollhouse' && controls.update()) dirty = true;
-  if (!dirty && !continuous) return;
+  let moved = continuous;
+  if (walker.update(dt)) { updateLights(); moved = true; }
+  if (view.mode === 'dollhouse' && controls.update()) moved = true;
+  if (moved) movingUntil = now + 200;
+  // AO costs most of a frame: skip it while the view moves, add it back once the view rests
+  if (gtao) {
+    const ao = forceAO || now >= movingUntil;
+    if (ao !== gtao.enabled) { gtao.enabled = ao; dirty = dirty || ao; }
+  }
+  if (!dirty && !moved) return;
+  if (sceneDirty) renderer.shadowMap.needsUpdate = true;
+  sceneDirty = false;
   dirty = false;
   renderer.info.reset();
   composer.render();
@@ -476,11 +500,13 @@ const api = {
     return { x: +planX(camera.position.x).toFixed(3), y: +planY(camera.position.z).toFixed(3), floor: view.floor, mode: view.mode };
   },
   /** Renders continuously for `seconds` and returns frames per second. */
-  async bench(seconds = 5) {
+  async bench(seconds = 5, withAO = false) {
+    forceAO = withAO;
     continuous = true;
     const f0 = frames, t0 = performance.now();
     await new Promise((r) => setTimeout(r, seconds * 1000));
     continuous = false;
+    forceAO = false;
     return +((frames - f0) / ((performance.now() - t0) / 1000)).toFixed(1);
   },
   /** Places the orbit camera: azimuth and elevation in degrees, distance in metres. */

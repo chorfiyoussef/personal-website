@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Plan immeuble — vue 3D</title>
+<style>
+  :root {
+    --ink: #1f1d1a;
+    --muted: #6b655c;
+    --glass: rgba(250, 248, 244, 0.78);
+    --line: rgba(31, 29, 26, 0.12);
+    --accent: #1f1d1a;
+    --radius: 14px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe3e6; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  .panel {
+    position: fixed; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  }
+  #title { top: max(14px, env(safe-area-inset-top)); left: 14px; padding: 10px 14px; }
+  #title h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+  #title p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); max-width: 330px; }
+  #floors { top: 50%; right: 14px; transform: translateY(-50%); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+  #floors button, #modes button, #credits-btn, #credits button {
+    font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0; border-radius: 9px;
+    padding: 7px 12px; cursor: pointer; text-align: left; white-space: nowrap;
+  }
+  #floors button:hover, #modes button:hover, #credits-btn:hover { background: rgba(31, 29, 26, 0.06); }
+  #floors button[aria-pressed="true"], #modes button[aria-pressed="true"] { background: var(--accent); color: #fbfaf7; }
+  #floors .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+  #modes { left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 5px; display: flex; gap: 2px; }
+  #modes button[disabled] { opacity: 0.4; cursor: default; }
+  #credits-btn { position: fixed; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
+  #credits { right: 14px; bottom: 60px; width: min(440px, calc(100vw - 28px)); max-height: min(70vh, 560px); overflow: auto; padding: 14px 16px; display: none; font-size: 12.5px; line-height: 1.45; }
+  #credits.open { display: block; }
+  #credits h2 { font-size: 13px; margin: 0 0 8px; }
+  #credits ul { list-style: none; margin: 0 0 10px; padding: 0; }
+  #credits li { padding: 6px 0; border-top: 1px solid var(--line); }
+  #credits li span { color: var(--muted); }
+  #credits a { color: inherit; }
+  #credits .close { position: sticky; top: 0; float: right; padding: 2px 8px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity 0.4s; }
+  #loading div { padding: 10px 16px; font-size: 13px; }
+  #loading.done { opacity: 0; }
+  #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); display: none; pointer-events: none; }
+  body.walk #crosshair { display: block; }
+  #stick { position: fixed; left: 24px; bottom: 84px; width: 120px; height: 120px; border-radius: 50%; display: none; touch-action: none;
+    background: rgba(250, 248, 244, 0.35); border: 1px solid rgba(255, 255, 255, 0.6); }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(250, 248, 244, 0.85); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+  body.walk.touch #stick { display: block; }
+  @media (max-width: 640px) {
+    #title p { display: none; }
+    #floors { top: auto; bottom: 64px; transform: none; flex-direction: column; }
+    #floors button { padding: 6px 10px; font-size: 12.5px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Vue 3D de l'immeuble"></canvas>
+
+<div id="title" class="panel">
+  <h1>Plan immeuble — vue 3D</h1>
+  <p id="help"></p>
+</div>
+
+<nav id="floors" class="panel" aria-label="Étages"></nav>
+
+<div id="modes" class="panel" role="group" aria-label="Mode de vue">
+  <button data-mode="dollhouse" aria-pressed="true">Maquette</button>
+  <button data-mode="walk" aria-pressed="false">Visite</button>
+</div>
+
+<button id="credits-btn" class="panel">Crédits</button>
+<section id="credits" class="panel" aria-label="Crédits">
+  <button class="close" aria-label="Fermer">×</button>
+  <h2>Crédits</h2>
+  <ul id="credits-list"></ul>
+</section>
+
+<div id="crosshair"></div>
+<div id="stick"><i></i></div>
+<div id="loading"><div class="panel" style="position:static">Chargement…</div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
